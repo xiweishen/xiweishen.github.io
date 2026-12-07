@@ -1,0 +1,7 @@
+*.pdf binary
+*.jpg binary
+*.png binary
+*.mp4 binary
+*.webp binary
+*.ttf binary
+*.html text eol=lf
