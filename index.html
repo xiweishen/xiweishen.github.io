@@ -460,7 +460,7 @@ body{isolation:isolate}
     if (!sections.has(name)) {
       sections.set(name, new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'section-preview-' + name + '.js';
+        script.src = 'section-preview-' + name + '.js' + (name === 'site' ? '?v=direct-navigation' : '');
         script.onload = () => {
           ready.add(name);
           resolve();
