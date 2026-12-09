@@ -1857,12 +1857,7 @@ function drawPixelLab(ctx,scene,tick,detailOnly=false,birdProgress=tick/83,brown
 }
 
 function home() {
-  const sections=[
-    ['research','Research','Research themes, methods and publications','design/phyto-page-01.jpg'],
-    ['design','Design','Selected design projects and professional practice','design/phyto-page-01.jpg'],
-    ['teaching','Teaching','Courses, studios and student work','teaching/land467-flood-page-01.jpg']
-  ];
-  app.innerHTML = '<div class="landing"><h1>Xiwei Shen, <span class="degree">Ph.D.</span></h1><p class="role">Assistant Professor of Landscape Architecture<br>University of Nevada, Las Vegas</p><nav class="section-cards" aria-label="Explore the site">'+sections.map(([id,title,description,image])=>'<a class="section-card" href="#'+id+'"><img src="'+image+'" alt=""><span><strong>'+title+'</strong><small>'+description+'</small></span></a>').join('')+'</nav></div>';
+  app.innerHTML = '<div class="landing"><h1>Xiwei Shen, Ph.D.</h1><p class="role">Assistant Professor of Landscape Architecture<br>University of Nevada, Las Vegas</p></div>';
 }
 function researchOverview() {
   app.innerHTML = '<div class="home"><div class="intro"><h1>Xiwei Shen, <span class="degree">Ph.D.</span></h1><p class="role">Assistant Professor of Landscape Architecture<br>University of Nevada, Las Vegas</p><div class="weather-panel"><h2 class="weather-heading"></h2><section class="weather-stats" aria-label="Weather statistics"></section><figure class="weather-cutaway"></figure></div>' +

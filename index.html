@@ -444,6 +444,7 @@ body{isolation:isolate}
   const app = document.getElementById('app');
   const themes = ["urban-resilience","ecological-restoration","crowdsourced-data"];
   const sections = new Map();
+  const ready = new Set();
   let started = false;
   let navigation = 0;
   window.siteSections = {themes: [], pages: {}, projects: {}};
@@ -459,8 +460,11 @@ body{isolation:isolate}
     if (!sections.has(name)) {
       sections.set(name, new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'section-preview-' + name + '.js';
-        script.onload = resolve;
+        script.src = 'section-preview-' + name + '.js' + (name === 'site' ? '?v=direct-navigation' : '');
+        script.onload = () => {
+          ready.add(name);
+          resolve();
+        };
         script.onerror = () => {
           sections.delete(name);
           script.remove();
@@ -478,12 +482,14 @@ body{isolation:isolate}
       ['research', 'paper', 'publications', ...themes].includes(key) ? 'research' :
       ['design', 'awards'].includes(key) ? 'design' :
       key === 'teaching' ? 'teaching' : '';
-    if (!section && !started && intro.showModal) {
+    if ((!key || key === 'home') && intro.showModal) {
+      app.replaceChildren();
+      document.title = 'Xiwei Shen | Landscape Architecture';
       if (!intro.open) intro.showModal();
       return;
     }
     try {
-      if (section && !sections.has(section)) app.innerHTML = '<p class="page" role="status">Loading…</p>';
+      if (section && !ready.has(section)) app.innerHTML = '<p class="page" role="status">Loading…</p>';
       if (section) await load(section);
       if (current !== navigation) return;
       if (render) return render();
