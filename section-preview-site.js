@@ -2261,7 +2261,7 @@ const desertIntro=document.getElementById('desert-intro');
 let introExitTimer;
 function renderLocation(){
   clearTimeout(introExitTimer);
-  render();
+  window.loadSection(render);
   if(!desertIntro?.showModal)return;
   if(!location.hash || location.hash==='#home'){
     desertIntro.classList.remove('is-leaving');
@@ -2299,4 +2299,4 @@ addEventListener('hashchange',()=>{
   window.scrollTo(0,0);
   renderLocation();
 });
-renderLocation();
+window.renderSectionLocation = renderLocation;
