@@ -441,44 +441,82 @@ body{isolation:isolate}
 <script>
 (() => {
   const intro = document.getElementById('desert-intro');
-  const status = document.getElementById('preview-status');
-  const home = () => !location.hash || location.hash === '#home';
-  let loading = false;
+  const app = document.getElementById('app');
+  const themes = ["urban-resilience","ecological-restoration","crowdsourced-data"];
+  const sections = new Map();
+  let started = false;
+  let navigation = 0;
+  window.siteSections = {themes: [], pages: {}, projects: {}};
+  window.registerSection = ({pages, ...data}) => {
+    Object.assign(window.siteSections, data);
+    Object.assign(window.siteSections.pages, pages);
+  };
   if (intro.showModal) {
     intro.prepend(document.querySelector('body > header').cloneNode(true));
     intro.addEventListener('cancel', event => event.preventDefault());
   }
-  function loadSite() {
-    if (home() && intro.showModal) {
+  function load(name) {
+    if (!sections.has(name)) {
+      sections.set(name, new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'section-preview-' + name + '.js';
+        script.onload = resolve;
+        script.onerror = () => {
+          sections.delete(name);
+          script.remove();
+          reject(new Error('Could not load this section.'));
+        };
+        document.body.append(script);
+      }));
+    }
+    return sections.get(name);
+  }
+  window.loadSection = async function (render) {
+    const current = ++navigation;
+    const key = location.hash.slice(1).split('/')[0];
+    const section = ['about', 'cv'].includes(key) ? 'cv' :
+      ['research', 'paper', 'publications', ...themes].includes(key) ? 'research' :
+      ['design', 'awards'].includes(key) ? 'design' :
+      key === 'teaching' ? 'teaching' : '';
+    if (!section && !started && intro.showModal) {
       if (!intro.open) intro.showModal();
       return;
     }
-    if (intro.open) intro.close();
-    if (loading) return;
-    loading = true;
-    status.hidden = false;
-    status.textContent = 'Loading…';
-    const script = document.createElement('script');
-    script.src = 'opening-preview-content.js';
-    script.onload = () => {
-      status.remove();
-      window.removeEventListener('hashchange', loadSite);
-      const application = document.createElement('script');
-      application.src = 'opening-preview-site.js';
-      document.body.append(application);
-    };
-    script.onerror = () => {
-      script.remove();
-      loading = false;
+    try {
+      if (section && !sections.has(section)) app.innerHTML = '<p class="page" role="status">Loading…</p>';
+      if (section) await load(section);
+      if (current !== navigation) return;
+      if (render) return render();
+      if (section === 'cv') {
+        const page = window.siteSections.pages[key];
+        app.innerHTML = '<article class="page"><a class="back" href="#home">Go Back</a><h1>' +
+          page.title + '</h1>' + page.body + '</article>';
+        document.title = page.title + ' | Xiwei Shen';
+        return;
+      }
+      if (!started) {
+        started = true;
+        try { await load('site'); }
+        catch (error) { started = false; throw error; }
+      }
+    } catch (error) {
+      if (current !== navigation && started) return;
       const retry = document.createElement('button');
       retry.textContent = 'Retry';
-      retry.addEventListener('click', loadSite);
-      status.replaceChildren('Could not load this section. ', retry);
-    };
-    document.body.append(script);
+      retry.onclick = () => window.loadSection(render);
+      const message = document.createElement('p');
+      message.className = 'page';
+      message.append(error.message + ' ', retry);
+      app.replaceChildren(message);
+    }
+  };
+  function initialRoute() {
+    if (started) return;
+    if (location.hash && location.hash !== '#home' && intro.open) intro.close();
+    window.loadSection();
   }
-  window.addEventListener('hashchange', loadSite);
-  loadSite();
+  window.addEventListener('hashchange', initialRoute);
+  initialRoute();
 })();
 </script>
 </html>
