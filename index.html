@@ -460,7 +460,7 @@ body{isolation:isolate}
     if (!sections.has(name)) {
       sections.set(name, new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = 'section-preview-' + name + '.js' + (name === 'site' ? '?v=direct-navigation' : '');
+        script.src = 'section-preview-' + name + '.js' + (['site', 'teaching'].includes(name) ? '?v=teaching-covers' : '');
         script.onload = () => {
           ready.add(name);
           resolve();
@@ -502,7 +502,10 @@ body{isolation:isolate}
       }
       if (!started) {
         started = true;
-        try { await load('site'); }
+        try {
+          await load('site');
+          window.renderSectionLocation();
+        }
         catch (error) { started = false; throw error; }
       }
     } catch (error) {
