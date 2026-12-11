@@ -2238,7 +2238,7 @@ function render() {
     if(key==='design') body = designProjectGroups();
     if(key==='teaching') body = teachingProjectGroups();
   }
-  const contact=theme||key==='about'||key==='design'?'':'<footer><a href="mailto:xiwei.shen@unlv.edu">xiwei.shen@unlv.edu</a></footer>';
+  const contact=theme||key==='about'||key==='design'||key==='teaching'?'':'<footer><a href="mailto:xiwei.shen@unlv.edu">xiwei.shen@unlv.edu</a></footer>';
   const focusNumber = theme ? data.themes.indexOf(theme)+1 : 0;
   const number = focusNumber ? '<span class="focus-number">'+focusNumber+'</span>' : '';
   let pageNav = back;
